@@ -12,11 +12,19 @@ async function get(path, revalidate = 300) {
 }
 
 // path: "" (all), "/search/term" or "/category/slug"
-export async function listProducts({ path = "", page = 1, limit = 12, brand } = {}) {
+export async function listProducts({ path = "", page = 1, limit = 12, brand, category } = {}) {
   const q = new URLSearchParams({ page: String(page), limit: String(limit) });
-  if (brand) q.set("brand", brand); // needs backend support (brand field)
+  if (brand) q.set("brand", brand);          // needs backend filter (brandSlug)
+  if (category) q.set("category", category); // needs backend filter (categorySlug)
   return (await get(`/products${path}?${q}`)) ?? EMPTY;
 }
 export const getProducts = async (o = {}) => (await listProducts({ ...o, limit: o.limit ?? 8 })).items;
 export const getProduct = (slug) => get(`/products/${encodeURIComponent(slug)}`);
 export const getRelated = async (slug) => (await get(`/products/${encodeURIComponent(slug)}/related`)) ?? [];
+
+// Recently launched products. Needs GET /api/products/new-launches on the backend (returns an array).
+// Until that exists the call fails quietly and the home page hides the section.
+export const getNewLaunches = async () => {
+  const data = await get("/products/new-launches", 300);
+  return Array.isArray(data) ? data : data?.items ?? [];
+};

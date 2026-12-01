@@ -1,23 +1,19 @@
 import Link from "next/link";
-import { CATEGORIES } from "@/lib/categories";
+import { PackageSearch } from "lucide-react";
 import ProductCard from "@/components/ProductCard";
 import Pagination from "@/components/Pagination";
+import ProductFilters from "@/components/ProductFilters";
+import { getSite } from "@/lib/site";
 
-export default function ListingPage({ title, subtitle, data, basePath, extra, activeCategory }) {
-  const chip = (on) =>
-    `rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${on ? "bg-gold text-black" : "bg-white/10 text-white hover:bg-white/20"}`;
+export default async function ListingPage({ title, subtitle, data, basePath, extra, brand, category }) {
+  const { brands, categories } = await getSite();
   return (
     <>
       <section className="bg-black text-white">
         <div className="mx-auto max-w-7xl px-5 py-12">
           <h1 className="text-4xl font-extrabold sm:text-5xl">{title}</h1>
           {subtitle && <p className="mt-3 text-white/60">{subtitle}</p>}
-          <div className="mt-6 flex flex-wrap gap-2">
-            <Link href="/products" className={chip(!activeCategory && basePath === "/products")}>All</Link>
-            {CATEGORIES.map((c) => (
-              <Link key={c.slug} href={`/products/category/${c.slug}`} className={chip(activeCategory === c.slug)}>{c.name}</Link>
-            ))}
-          </div>
+          <ProductFilters brand={brand} category={category} brands={brands} categories={categories} />
         </div>
       </section>
       <section className="mx-auto max-w-7xl px-5 py-12">
@@ -26,9 +22,15 @@ export default function ListingPage({ title, subtitle, data, basePath, extra, ac
             {data.items.map((p) => <ProductCard key={p._id} product={p} />)}
           </div>
         ) : (
-          <p className="py-16 text-center text-black/60">
-            No products found. Try another search or <Link href="/contact" className="font-semibold underline decoration-gold">contact us</Link>.
-          </p>
+          <div className="mx-auto max-w-md rounded-3xl bg-gold-soft px-8 py-14 text-center">
+            <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-black text-gold"><PackageSearch size={28} /></span>
+            <h2 className="mt-5 text-2xl font-bold">Nothing here yet</h2>
+            <p className="mt-2 text-black/70">We could not find products for this view. Try another filter, or get in touch.</p>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <Link href="/products" className="rounded-full bg-black px-6 py-2.5 font-semibold text-white hover:bg-gold hover:text-black">View all products</Link>
+              <Link href="/contact" className="rounded-full border border-black/20 px-6 py-2.5 font-semibold hover:border-black">Contact us</Link>
+            </div>
+          </div>
         )}
         <Pagination basePath={basePath} page={data.page} totalPages={data.totalPages} extra={extra} />
       </section>

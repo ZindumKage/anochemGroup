@@ -13,6 +13,16 @@ const LINKS = [
   { href: "/contact", label: "Contact us" },
 ];
 
+// Declared outside Navbar so it is not re-created on every render.
+function SearchBox({ onSubmit, className }) {
+  return (
+    <form onSubmit={onSubmit} className={`items-center rounded-full bg-white/10 px-4 ${className}`}>
+      <input name="q" placeholder="Search products" className="w-full bg-transparent py-2 text-sm placeholder:text-white/50 focus:outline-none" />
+      <button aria-label="Search" className="text-gold"><Search size={18} /></button>
+    </form>
+  );
+}
+
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -29,13 +39,6 @@ export default function Navbar() {
       pathname === href ? "border-gold text-gold" : "border-transparent text-white hover:text-gold"
     }`;
 
-  const SearchBox = ({ className }) => (
-    <form onSubmit={onSearch} className={`items-center rounded-full bg-white/10 px-4 ${className}`}>
-      <input name="q" placeholder="Search products" className="w-full bg-transparent py-2 text-sm placeholder:text-white/50 focus:outline-none" />
-      <button aria-label="Search" className="text-gold"><Search size={18} /></button>
-    </form>
-  );
-
   return (
     <header className="sticky top-0 z-50 bg-black text-white">
       <div className="mx-auto flex max-w-7xl items-center gap-6 px-5 py-3">
@@ -45,14 +48,14 @@ export default function Navbar() {
         <nav className="ml-4 hidden items-center gap-7 text-sm font-medium md:flex">
           {LINKS.map((l) => <Link key={l.href} href={l.href} className={linkClass(l.href)}>{l.label}</Link>)}
         </nav>
-        <SearchBox className="ml-auto hidden w-full max-w-xs md:flex" />
+        <SearchBox onSubmit={onSearch} className="ml-auto hidden w-full max-w-xs md:flex" />
         <button className="ml-auto md:hidden" onClick={() => setOpen(!open)} aria-label="Toggle menu" aria-expanded={open}>
           {open ? <X /> : <Menu />}
         </button>
       </div>
       {open && (
         <div className="space-y-4 border-t border-white/10 px-5 pb-5 pt-4 md:hidden">
-          <SearchBox className="flex" />
+          <SearchBox onSubmit={onSearch} className="flex" />
           {LINKS.map((l) => (
             <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className={`block ${linkClass(l.href)}`}>{l.label}</Link>
           ))}

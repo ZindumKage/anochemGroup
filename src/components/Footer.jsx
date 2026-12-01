@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { FaFacebookF, FaXTwitter, FaYoutube, FaInstagram, FaPinterestP } from "react-icons/fa6";
 import { MapPin, Phone, Mail, Clock } from "lucide-react";
-import { COMPANY } from "@/lib/company";
+import { getSite } from "@/lib/site";
 
 const SOCIAL_ICONS = [
   { key: "facebook", label: "Facebook", Icon: FaFacebookF },
@@ -18,8 +18,10 @@ const LINKS = [
   { href: "/contact", label: "Contact us" },
 ];
 
-export default function Footer() {
-  const socials = SOCIAL_ICONS.filter((s) => COMPANY.socials[s.key]);
+export default async function Footer() {
+  const { company: COMPANY } = await getSite();
+  const isUrl = (u) => /^https?:\/\//i.test(u ?? "");
+const socials = SOCIAL_ICONS.filter((s) => isUrl(COMPANY.socials[s.key]));
   const row = "flex gap-3";
   const icon = "mt-1 shrink-0 text-gold";
 
