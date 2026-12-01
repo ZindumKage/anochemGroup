@@ -1,6 +1,9 @@
-// EDIT to match the categorySlug values in your database.
+// Product types. Keep these slugs identical to the ones the backend and the admin form accept.
 export const CATEGORIES = [
-  { slug: "skin-care", name: "Skin care" },
-  { slug: "hair-care", name: "Hair care" },
-  { slug: "body-care", name: "Body care" },
+  { slug: "hair-cream", name: "Hair cream" },
+  { slug: "body-cream", name: "Body cream" },
+  { slug: "face-cream", name: "Face cream" },
+  { slug: "lotions", name: "Lotions" },
+  { slug: "bath", name: "Bath" },
+  { slug: "soaps", name: "Soaps" },
 ];
