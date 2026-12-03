@@ -1,5 +1,5 @@
 import mongoose, { Document, Schema } from "mongoose";
-import sanitizeSlug from "../utils/slugHelper";
+import sanitizeSlug from "../../common/utils/slug";
 
 export interface IProductImage {
   url: string;

@@ -1,5 +1,5 @@
 import express from 'express';
-import submitContactForm from '../controllers/contactController';
+import submitContactForm from './contact.controller';
 
 const router = express.Router();
 

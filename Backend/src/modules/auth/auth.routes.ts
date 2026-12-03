@@ -1,8 +1,8 @@
 import express from "express";
-import { login, register, logout } from "../controllers/authController";
-import { refreshToken } from "../controllers/tokenControllers";
-import { verifyAdmin } from "../middleware/verifyAuth";
-import { AuthRequest } from "../middleware/verifyAuth";
+import { login, register, logout } from "./auth.controller";
+import { refreshToken } from "./token.controller";
+import { verifyAdmin } from "../../common/middleware/verifyAuth";
+import { AuthRequest } from "../../common/middleware/verifyAuth";
 
 const router = express.Router();
 

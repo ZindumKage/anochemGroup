@@ -1,9 +1,9 @@
 import { Request, Response } from "express";
-import Product from "../models/products";
-import cloudinary from "../config/cloudinary";
-import { getPagination } from "../utils/pagination";
-import { clearProductCaches } from "../middleware/cache";
-import sanitizeSlug from "../utils/slugHelper";
+import Product from "./product.model";
+import cloudinary from "../../config/cloudinary";
+import { getPagination } from "../../common/utils/pagination";
+import { clearProductCaches } from "../../common/middleware/cache";
+import sanitizeSlug from "../../common/utils/slug";
 
 // ---------------- PUBLIC ----------------
 

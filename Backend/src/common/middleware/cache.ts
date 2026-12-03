@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from "express";
-import redis from "../config/redis";
+import redis from "../../config/redis";
 
 export const CACHE_TTL = {
   DEFAULT: 3600,  // 1 hour

@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
-import Contact from "../models/contact";
-import sendAdminEmail from "../utils/sendEmail";
+import Contact from "./contact.model";
+import sendAdminEmail from "./contact.email";
 
 const submitContactForm = async (req: Request, res: Response) => {
   try {

@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import jwt, {JwtPayload} from "jsonwebtoken";
-import redis from "../config/redis";
-import { DecodedToken } from "../types/decodedToken";
+import redis from "../../config/redis";
+import { DecodedToken } from "../../common/types/decodedToken";
 
 
 // Generate access and refresh tokens

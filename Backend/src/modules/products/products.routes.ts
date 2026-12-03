@@ -5,8 +5,8 @@ import {
   searchProducts,
   getProductBySlug,
   getRelatedProducts,
-} from "../controllers/productControllers";
-import { cache, CACHE_TTL } from "../middleware/cache";
+} from "./products.controller";
+import { cache, CACHE_TTL } from "../../common/middleware/cache";
 
 const router = express.Router();
 

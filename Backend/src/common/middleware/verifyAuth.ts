@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import jwt, { JwtPayload } from "jsonwebtoken";
-import redis from "../config/redis";
-import { generateTokens } from "../controllers/tokenControllers";
+import redis from "../../config/redis";
+import { generateTokens } from "../../modules/auth/token.controller";
 import { DecodedToken } from "../types/decodedToken";
 
 export interface AuthRequest extends Request {

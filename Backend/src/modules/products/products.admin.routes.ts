@@ -7,14 +7,14 @@ import {
   createProduct,
   updateProduct,
   deleteProduct,
-} from "../controllers/productControllers";
-import { verifyAdmin } from "../middleware/verifyAuth";
+} from "./products.controller";
+import { verifyAdmin } from "../../common/middleware/verifyAuth";
 
 const router = express.Router();
 
 router.use(verifyAdmin); // Apply admin verification to all routes in this router
 
-const UPLOAD_DIR = path.join(__dirname, "../../uploads");
+const UPLOAD_DIR = path.join(process.cwd(), "uploads");
 if (!fs.existsSync(UPLOAD_DIR)) fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
 const storage = multer.diskStorage({

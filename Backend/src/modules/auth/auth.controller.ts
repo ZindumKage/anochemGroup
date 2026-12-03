@@ -2,9 +2,9 @@
 import { Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
-import Admin from "../models/admin";
-import redis from "../config/redis";
-import { generateTokens } from "./tokenControllers";
+import Admin from "./admin.model";
+import redis from "../../config/redis";
+import { generateTokens } from "./token.controller";
 
 // LOGIN
  
