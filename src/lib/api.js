@@ -28,3 +28,15 @@ export const getNewLaunches = async () => {
   const data = await get("/products/new-launches", 300);
   return Array.isArray(data) ? data : data?.items ?? [];
 };
+
+// About page content. Needs GET /api/about on the backend; every field is optional, so the page still works without it.
+export async function getAbout() {
+  const data = await get("/about", 300);
+  return {
+    title: data?.title || "About us",
+    intro: data?.intro || "",
+    sections: Array.isArray(data?.sections) ? data.sections : [],
+    seoTitle: data?.seoTitle,
+    seoDescription: data?.seoDescription,
+  };
+}

@@ -9,12 +9,12 @@ import { TrustStrip, CategoryTiles, BrandCards, Heritage } from "@/components/Ho
 
 export default async function Home({ searchParams }) {
   const { brand: slug } = await searchParams;
-  const { brands, categories } = await getSite();
+  const { brands, categories, home } = await getSite();
   const brand = brands.find((b) => b.slug === slug);
   const products = await getProducts({ brand: brand?.slug, limit: 4 });
 
-  const title = brand ? brand.name : "Beauty you can trust, made in Nigeria.";
-  const text = brand ? brand.tagline : "Skincare, haircare and personal care from the brands Nigerians have relied on since 1987.";
+  const title = brand ? brand.name : home.heroTitle;
+  const text = brand ? brand.tagline : home.heroText;
 
   return (
     <>
@@ -37,16 +37,16 @@ export default async function Home({ searchParams }) {
                 {products.map((p) => <ProductCard key={p._id} product={p} />)}
               </div>
             ) : (
-              <HeroPanel brand={brand} />
+              <HeroPanel brand={brand} image={brand ? "" : home.heroImage} />
             )}
           </div>
         </div>
       </section>
-      <TrustStrip />
+      <TrustStrip items={home.trust} />
       <NewLaunches />
       <CategoryTiles categories={categories} />
       <BrandCards brands={brands} />
-      <Heritage brands={brands} categories={categories} />
+      <Heritage brands={brands} categories={categories} heritage={home.heritage} />
     </>
   );
 }
