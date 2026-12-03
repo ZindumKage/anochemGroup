@@ -1,8 +1,9 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# Dependencies
+node_modules/
+**/node_modules/
 
-# dependencies
-/node_modules
-/.pnp
+# Yarn
+.pnp
 .pnp.*
 .yarn/*
 !.yarn/patches
@@ -10,32 +11,41 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
-/coverage
+# Next.js
+.next/
+**/.next/
+out/
 
-# next.js
-/.next/
-/out/
+# Build outputs
+build/
+dist/
 
-# production
-/build
+# Testing
+coverage/
+**/coverage/
 
-# misc
-.DS_Store
-*.pem
+# Environment variables and secrets
+.env*
+!.env.example
 
-# debug
+# Logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+*.log
 
-# env files (can opt-in for committing if needed)
-.env*
+# Miscellaneous
+.DS_Store
+*.pem
 
-# vercel
-.vercel
+# Vercel
+.vercel/
 
-# typescript
+# TypeScript
 *.tsbuildinfo
 next-env.d.ts
+
+# Backend uploaded files
+Backend/uploads/*
+!Backend/uploads/.gitkeep
