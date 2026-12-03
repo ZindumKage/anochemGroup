@@ -1,5 +1,15 @@
+import Image from "next/image";
+
 // Shown in the hero while there are no products to display (or the API is unreachable).
-export default function HeroPanel({ brand }) {
+// With an image (set in admin), the image fills the panel instead.
+export default function HeroPanel({ brand, image }) {
+  if (image) {
+    return (
+      <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-gold">
+        <Image src={image} alt="" fill priority sizes="(min-width:1024px) 55vw, 100vw" className="object-cover" />
+      </div>
+    );
+  }
   return (
     <div className="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-3xl bg-gold p-8 text-black">
       <div aria-hidden className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-black/10" />

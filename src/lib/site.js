@@ -2,6 +2,7 @@ import { cache } from "react";
 import { BRANDS } from "@/lib/brands";
 import { CATEGORIES } from "@/lib/categories";
 import { COMPANY } from "@/lib/company";
+import { HOME } from "@/lib/home";
 
 const API = process.env.API_URL || "http://localhost:2000/api";
 
@@ -23,6 +24,11 @@ export const getSite = cache(async () => {
   }
   return {
     company: { ...COMPANY, ...data?.company, socials: { ...COMPANY.socials, ...data?.company?.socials } },
+    home: {
+      ...HOME, ...data?.home,
+      heritage: { ...HOME.heritage, ...data?.home?.heritage },
+      trust: Array.isArray(data?.home?.trust) ? data.home.trust : HOME.trust,
+    },
     brands: clean(data?.brands, BRANDS),
     categories: clean(data?.categories, CATEGORIES),
   };
