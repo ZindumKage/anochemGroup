@@ -7,7 +7,9 @@ const FILL = 8; // cards in one group, so a wide screen is never left empty
 // items: [{ key, node }]
 export default function Marquee({ items, label }) {
   const reps = Math.max(1, Math.ceil(FILL / items.length));
-  const group = Array.from({ length: reps }, (_, r) => items.map((it) => ({ ...it, id: `${it.key}-${r}`, repeat: r > 0 }))).flat();
+  const group = Array.from({ length: reps }, (_, r) =>
+    items.map((it) => ({ ...it, id: `${it.key}-${r}`, repeat: r > 0 })),
+  ).flat();
 
   return (
     <div
@@ -23,7 +25,12 @@ export default function Marquee({ items, label }) {
             {group.map((it) => {
               const duplicate = copy === 1 || it.repeat; // only the first copy is read by screen readers and reachable by Tab
               return (
-                <div key={it.id} className="shrink-0" aria-hidden={duplicate ? true : undefined} inert={duplicate}>
+                <div
+                  key={it.id}
+                  className="shrink-0"
+                  aria-hidden={duplicate ? true : undefined}
+                  inert={duplicate}
+                >
                   {it.node}
                 </div>
               );
