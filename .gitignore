@@ -25,14 +25,10 @@ coverage/
 **/coverage/
 
 # Environment variables and secrets
-<<<<<<< HEAD
-!.env.example
-=======
 .env
 .env.*
 !.env.example
 !.env.*.example
->>>>>>> origin/dev
 
 # Logs
 npm-debug.log*
