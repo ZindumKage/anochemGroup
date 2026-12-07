@@ -1,79 +1,19 @@
-import express, { Request, Response, NextFunction } from "express";
-import {
-  getAllProducts,
-  getProductsByCategory,
-  searchProducts,
-  getProductBySlug,
-  getRelatedProducts,
-} from "./products.controller";
-import { cache, CACHE_TTL } from "../../common/middleware/cache";
+import { Router } from "express";
+import { TTL } from "../../common/cache/cache";
+import { cacheResponse } from "../../common/middleware/cacheResponse";
+import { validate } from "../../common/middleware/validate";
+import { productController as c } from "./products.controller";
+import { listQuery, slugParam, termParam } from "./products.schema";
 
-const router = express.Router();
+// Public. Mounted at /api/products.
+// Order matters: /new-launches must come before /:slug.
+const router = Router();
 
-// ==============================
-// Cache key prefixes
-// ==============================
-const CACHE_KEYS = {
-  ALL: "products",
-  CATEGORY: (slug: string) => `category:${slug}`,
-  SEARCH: (term: string) => `search:${term}`,
-  PRODUCT: (slug: string) => `product:${slug}`,
-  RELATED: (slug: string) => `related:${slug}`,
-};
-
-// ==============================
-// Typed cache wrapper (generic)
-// ==============================
-const cacheKey =
-  <P extends Record<string, string>>(
-    keyFn: (req: Request<P>) => string,
-    ttl?: number
-  ) =>
-  (req: Request<P>, res: Response, next: NextFunction) =>
-    cache(keyFn(req), ttl)(req, res, next);
-
-// ==============================
-// Routes
-// ==============================
-
-// Get all products
-router.get("/", cache(CACHE_KEYS.ALL), getAllProducts);
-
-// Search products
-router.get(
-  "/search/:term",
-  cacheKey<{ term: string }>((req) =>
-    CACHE_KEYS.SEARCH(req.params.term)
-  ),
-  searchProducts
-);
-
-// Get products by category
-router.get(
-  "/category/:slug",
-  cacheKey<{ slug: string }>((req) =>
-    CACHE_KEYS.CATEGORY(req.params.slug)
-  ),
-  getProductsByCategory
-);
-
-// Get related products
-router.get(
-  "/:slug/related",
-  cacheKey<{ slug: string }>(
-    (req) => CACHE_KEYS.RELATED(req.params.slug),
-    CACHE_TTL.SHORT
-  ),
-  getRelatedProducts
-);
-
-// Get single product
-router.get(
-  "/:slug",
-  cacheKey<{ slug: string }>((req) =>
-    CACHE_KEYS.PRODUCT(req.params.slug)
-  ),
-  getProductBySlug
-);
+router.get("/", validate({ query: listQuery }), cacheResponse("products"), c.list);
+router.get("/new-launches", cacheResponse("new-launches", TTL.SHORT), c.newLaunches);
+router.get("/search/:term", validate({ params: termParam, query: listQuery }), cacheResponse("search"), c.search);
+router.get("/category/:slug", validate({ params: slugParam, query: listQuery }), cacheResponse("category"), c.byCategory);
+router.get("/:slug/related", validate({ params: slugParam }), cacheResponse("related", TTL.SHORT), c.related);
+router.get("/:slug", validate({ params: slugParam }), cacheResponse("product"), c.bySlug);
 
 export default router;

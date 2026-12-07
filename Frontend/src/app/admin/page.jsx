@@ -43,9 +43,10 @@ export default async function Home({ searchParams }) {
         </div>
       </section>
       <TrustStrip items={home.trust} />
+      <BrandCards brands={brands} />
       <NewLaunches />
       <CategoryTiles categories={categories} />
-      <BrandCards brands={brands} />
+      
       <Heritage brands={brands} categories={categories} heritage={home.heritage} />
     </>
   );

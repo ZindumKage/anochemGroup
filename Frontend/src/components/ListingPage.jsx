@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { PackageSearch } from "lucide-react";
-import ProductCard from "@/components/ProductCard";
+import ProductGrid from "@/components/ProductGrid";
 import Pagination from "@/components/Pagination";
 import ProductFilters from "@/components/ProductFilters";
 import { getSite } from "@/lib/site";
@@ -18,9 +18,7 @@ export default async function ListingPage({ title, subtitle, data, basePath, ext
       </section>
       <section className="mx-auto max-w-7xl px-5 py-12">
         {data.items.length ? (
-          <div className="grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4">
-            {data.items.map((p) => <ProductCard key={p._id} product={p} />)}
-          </div>
+          <ProductGrid products={data.items} />
         ) : (
           <div className="mx-auto max-w-md rounded-3xl bg-gold-soft px-8 py-14 text-center">
             <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-black text-gold"><PackageSearch size={28} /></span>

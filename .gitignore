@@ -25,7 +25,14 @@ coverage/
 **/coverage/
 
 # Environment variables and secrets
+<<<<<<< HEAD
 !.env.example
+=======
+.env
+.env.*
+!.env.example
+!.env.*.example
+>>>>>>> origin/dev
 
 # Logs
 npm-debug.log*
@@ -48,4 +55,3 @@ next-env.d.ts
 # Backend uploaded files
 Backend/uploads/*
 !Backend/uploads/.gitkeep
-config.bat
