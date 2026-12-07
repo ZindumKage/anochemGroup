@@ -25,7 +25,6 @@ coverage/
 **/coverage/
 
 # Environment variables and secrets
-.env*
 !.env.example
 
 # Logs
@@ -49,3 +48,4 @@ next-env.d.ts
 # Backend uploaded files
 Backend/uploads/*
 !Backend/uploads/.gitkeep
+config.bat
