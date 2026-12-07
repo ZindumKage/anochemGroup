@@ -24,3 +24,17 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; }
   .stage-in { animation: none; }
   .lift, .lift:hover { transition: none; transform: none; }
 }
+
+/* Continuous strip for "Just launched": two identical groups, the track moves by exactly one group. */
+@keyframes marquee { to { transform: translateX(-50%); } }
+.marquee-track { display: flex; width: max-content; animation: marquee var(--marquee-duration, 32s) linear infinite; }
+.marquee:hover .marquee-track, .marquee:focus-within .marquee-track { animation-play-state: paused; }
+
+@keyframes slide-in-right { from { opacity: 0; transform: translateX(80px); } to { opacity: 1; transform: none; } }
+.slide-in-right { animation: slide-in-right .7s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee { overflow-x: auto; }
+  .marquee-track { animation: none; }
+  .slide-in-right { animation: none; }
+}

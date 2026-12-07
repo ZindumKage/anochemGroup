@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProduct, getRelated } from "@/lib/api";
 import ProductGallery from "@/components/ProductGallery";
-import ProductCard from "@/components/ProductCard";
+import ProductGrid from "@/components/ProductGrid";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -38,9 +38,7 @@ export default async function ProductDetail({ params }) {
         <section className="bg-paper">
           <div className="mx-auto max-w-7xl px-5 py-14">
             <h2 className="text-2xl font-bold">You may also like</h2>
-            <div className="mt-6 grid grid-cols-2 gap-5 md:grid-cols-4">
-              {related.slice(0, 4).map((p) => <ProductCard key={p._id} product={p} />)}
-            </div>
+            <div className="mt-6"><ProductGrid products={related.slice(0, 4)} /></div>
           </div>
         </section>
       )}

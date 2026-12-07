@@ -1,47 +1,25 @@
-// adminRoutes.ts  
-import express from "express";
-import multer from "multer";
-import path from "path";
-import fs from "fs";
-import {
-  createProduct,
-  updateProduct,
-  deleteProduct,
-} from "./products.controller";
+import { Router } from "express";
+import { cleanupUploads } from "../../common/middleware/cleanupUploads";
+import { upload } from "../../common/middleware/upload";
+import { validate } from "../../common/middleware/validate";
 import { verifyAdmin } from "../../common/middleware/verifyAuth";
+import { productController as c } from "./products.controller";
+import { createSchema, slugParam, updateSchema } from "./products.schema";
 
-const router = express.Router();
+// Admin only. Mounted at /api/admin.
+const router = Router();
+router.use(verifyAdmin);
 
-router.use(verifyAdmin); // Apply admin verification to all routes in this router
+router.get("/verify", (_req, res) => res.json({ message: "Admin verified" }));
 
-const UPLOAD_DIR = path.join(process.cwd(), "uploads");
-if (!fs.existsSync(UPLOAD_DIR)) fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-
-const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, UPLOAD_DIR),
-  filename: (_req, file, cb) => {
-    const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-    cb(null, `${uniqueSuffix}${path.extname(file.originalname)}`);
-  },
-});
-const upload = multer({ storage });
-
-router.get("/verify", verifyAdmin, (_req, res) =>
-  res.json({ message: "Admin verified" }) 
-);
-
-// POST create
-router.post("/products", verifyAdmin, upload.array("images", 8), createProduct);
-
-// PUT update by slug
+router.post("/products", cleanupUploads, upload.array("images", 8), validate({ body: createSchema }), c.create);
 router.put(
   "/products/:slug",
-  verifyAdmin,
+  cleanupUploads,
   upload.array("images", 8),
-  updateProduct
+  validate({ params: slugParam, body: updateSchema }),
+  c.update
 );
-
-// DELETE
-router.delete("/products/:slug", verifyAdmin, deleteProduct);
+router.delete("/products/:slug", validate({ params: slugParam }), c.remove);
 
 export default router;

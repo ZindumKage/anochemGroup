@@ -20,19 +20,19 @@ const LINKS = [
 
 export default async function Footer() {
   const { company: COMPANY } = await getSite();
-  const isUrl = (u) => /^https?:\/\//i.test(u ?? "");
-const socials = SOCIAL_ICONS.filter((s) => isUrl(COMPANY.socials[s.key]));
-  const row = "flex gap-3";
+  const isUrl = (u) => /^https?:\/\//i.test(u ?? ""); // only real web links become clickable
+  const socials = SOCIAL_ICONS.filter((s) => isUrl(COMPANY.socials[s.key]));
+  const row = "flex justify-center gap-3 md:justify-start";
   const icon = "mt-1 shrink-0 text-gold";
 
   return (
     <footer className="bg-black text-white/70">
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 md:grid-cols-[1.4fr_1.4fr_0.8fr]">
+      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 text-center md:grid-cols-[1.4fr_1.4fr_0.8fr] md:py-14 md:text-left">
         <section>
           <h2 className="font-display text-xl font-bold text-gold">About us</h2>
-          <p className="mt-4 max-w-sm leading-relaxed">{COMPANY.about}</p>
+          <p className="mx-auto mt-4 max-w-sm leading-relaxed md:mx-0">{COMPANY.about}</p>
           {socials.length > 0 && (
-            <ul className="mt-6 flex gap-3">
+            <ul className="mt-6 flex justify-center gap-3 md:justify-start">
               {socials.map(({ key, label, Icon }) => (
                 <li key={key}>
                   <a href={COMPANY.socials[key]} aria-label={label} target="_blank" rel="noopener noreferrer"

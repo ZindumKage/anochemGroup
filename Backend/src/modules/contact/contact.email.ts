@@ -1,82 +1,38 @@
 import nodemailer from "nodemailer";
+import { env } from "../../config/env";
 
-const sendAdminEmail = async (data: any) => {
-  const transporter = nodemailer.createTransport({
-    host: process.env.EMAIL_HOST,
-    port: Number(process.env.EMAIL_PORT),
-    secure: false,
-    auth: {
-      user: process.env.EMAIL_USER,
-      pass: process.env.EMAIL_PASS,
-    },
-  });
+// One transporter for the whole app (it was created again for every message before).
+const transporter = nodemailer.createTransport({
+  host: env.EMAIL_HOST,
+  port: env.EMAIL_PORT,
+  secure: false,
+  auth: { user: env.EMAIL_USER, pass: env.EMAIL_PASS },
+});
 
-  const htmlMessage = `
-  <div style="font-family: Arial, sans-serif; background-color: #f0f0f0; padding: 20px;">
-    <h2 style="text-align: center; color: #25D366;">New Contact Form Submission</h2>
-    <div style="max-width: 600px; margin: 0 auto;">
+// Everything a visitor typed goes into HTML, so every value is escaped. Subject names lose their line breaks.
+const esc = (s: unknown) =>
+  String(s || "N/A").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+const oneLine = (s: unknown) => String(s ?? "").replace(/[\r\n]+/g, " ").slice(0, 80);
 
-      <!-- Name -->
-      <div style="display: flex; margin-bottom: 10px;">
-        <div style="background: #e5e5ea; padding: 10px 15px; border-radius: 15px; max-width: 40%;">Name:</div>
-        <div style="background: #dcf8c6; padding: 10px 15px; border-radius: 15px; max-width: 60%; margin-left: 10px;">
-          ${data.firstName} ${data.lastName}
-        </div>
-      </div>
+type Message = { firstName: string; lastName: string; email: string; phoneNumber?: string; productInterest: string; product?: string; message: string };
 
-      <!-- Email -->
-      <div style="display: flex; margin-bottom: 10px;">
-        <div style="background: #e5e5ea; padding: 10px 15px; border-radius: 15px; max-width: 40%;">Email:</div>
-        <div style="background: #dcf8c6; padding: 10px 15px; border-radius: 15px; max-width: 60%; margin-left: 10px;">
-          ${data.email}
-        </div>
-      </div>
+export async function sendContactNotification(m: Message) {
+  const row = (label: string, value: unknown) =>
+    `<tr><td style="padding:8px 12px;background:#f0f0f0;font-weight:bold;vertical-align:top">${label}</td>` +
+    `<td style="padding:8px 12px;white-space:pre-wrap">${esc(value)}</td></tr>`;
 
-      <!-- Phone -->
-      <div style="display: flex; margin-bottom: 10px;">
-        <div style="background: #e5e5ea; padding: 10px 15px; border-radius: 15px; max-width: 40%;">Phone:</div>
-        <div style="background: #dcf8c6; padding: 10px 15px; border-radius: 15px; max-width: 60%; margin-left: 10px;">
-          ${data.phoneNumber || "N/A"}
-        </div>
-      </div>
-
-      <!-- Category -->
-      <div style="display: flex; margin-bottom: 10px;">
-        <div style="background: #e5e5ea; padding: 10px 15px; border-radius: 15px; max-width: 40%;">Category:</div>
-        <div style="background: #dcf8c6; padding: 10px 15px; border-radius: 15px; max-width: 60%; margin-left: 10px;">
-          ${data.productInterest || "N/A"}
-        </div>
-      </div>
-
-      <!-- Product -->
-      <div style="display: flex; margin-bottom: 10px;">
-        <div style="background: #e5e5ea; padding: 10px 15px; border-radius: 15px; max-width: 40%;">Product:</div>
-        <div style="background: #dcf8c6; padding: 10px 15px; border-radius: 15px; max-width: 60%; margin-left: 10px;">
-          ${data.product || "N/A"}
-        </div>
-      </div>
-
-      <!-- Message -->
-      <div style="display: flex; margin-bottom: 10px;">
-        <div style="background: #e5e5ea; padding: 10px 15px; border-radius: 15px; max-width: 40%;">Message:</div>
-        <div style="background: #dcf8c6; padding: 10px 15px; border-radius: 15px; max-width: 60%; margin-left: 10px; white-space: pre-wrap;">
-          ${data.message || "N/A"}
-        </div>
-      </div>
-
-    </div>
-  </div>
-  `;
+  const html =
+    `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto"><h2>New contact form message</h2>` +
+    `<table style="width:100%;border-collapse:collapse">` +
+    row("Name", `${m.firstName} ${m.lastName}`) + row("Email", m.email) + row("Phone", m.phoneNumber) +
+    row("Topic", m.productInterest) + row("Product", m.product) + row("Message", m.message) +
+    `</table></div>`;
 
   await transporter.sendMail({
-    from: `"Website Contact Form" <${process.env.EMAIL_USER}>`,
-    to: process.env.ADMIN_EMAIL || process.env.EMAIL_USER,
-    replyTo: data.email,
-    subject: `New Contact Form Submission from ${data.firstName} ${data.lastName}`,
-    html: htmlMessage,
+    from: `"Website Contact Form" <${env.EMAIL_USER}>`,
+    to: env.ADMIN_EMAIL ?? env.EMAIL_USER,
+    replyTo: m.email,
+    subject: `New message from ${oneLine(m.firstName)} ${oneLine(m.lastName)}`,
+    html,
   });
-
-  console.log("Admin WhatsApp-style email sent!");
-};
-
-export default sendAdminEmail;
+}

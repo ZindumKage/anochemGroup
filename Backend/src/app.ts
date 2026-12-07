@@ -12,6 +12,11 @@ import authRoutes from "./modules/auth/auth.routes";
 import productRoutes from "./modules/products/products.routes";
 import adminProductRoutes from "./modules/products/products.admin.routes";
 import contactRoutes from "./modules/contact/contact.routes";
+import catalogAdminRoutes from "./modules/catalog/catalog.routes";
+import siteRoutes from "./modules/site/site.routes";
+import siteAdminRoutes from "./modules/site/site.admin.routes";
+import uploadsRoutes from "./modules/uploads/uploads.routes";
+import contactAdminRoutes from "./modules/contact/contact.admin.routes";
 
 // Builds the Express app. server.ts starts it, so tests can import this without opening a port.
 const app = express();
@@ -23,32 +28,53 @@ app.use(helmet());
 app.use(
   cors({
     origin: (origin, cb) =>
-      !origin || origin === env.CORS_ORIGIN ? cb(null, true) : cb(new Error("CORS not allowed for this origin")),
+      !origin || origin === env.CORS_ORIGIN
+        ? cb(null, true)
+        : cb(new Error("CORS not allowed for this origin")),
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
     credentials: true,
-  })
+  }),
 );
 app.use(sanitizeMiddleware);
 
 // Health checks come before the rate limiters so monitors are never blocked.
-app.get("/healthz", (_req, res) => res.json({ status: "ok" }));
-app.get("/readyz", (_req, res) => {
+app.get("/health", (_req, res) => res.json({ status: "ok" }));
+app.get("/ready", (_req, res) => {
   const mongo = mongoose.connection.readyState === 1;
   const cache = redis.isOpen;
   res.status(mongo && cache ? 200 : 503).json({ mongo, redis: cache });
 });
 
 const limiter = (limit: number, windowMs: number, message: string) =>
-  rateLimit({ windowMs, limit, standardHeaders: true, legacyHeaders: false, message: { error: message } });
+  rateLimit({
+    windowMs,
+    limit,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: message },
+  });
 
-app.use("/api/auth/login", limiter(10, 15 * 60 * 1000, "Too many login attempts. Try again later."));
-app.use("/api/contact", limiter(5, 60 * 60 * 1000, "Too many messages. Please try again later."));
-app.use(limiter(100, 15 * 60 * 1000, "Too many requests, please try again later."));
+app.use(
+  "/api/auth/login",
+  limiter(10, 15 * 60 * 1000, "Too many login attempts. Try again later."),
+);
+app.use(
+  "/api/contact",
+  limiter(5, 60 * 60 * 1000, "Too many messages. Please try again later."),
+);
+app.use(
+  limiter(100, 15 * 60 * 1000, "Too many requests, please try again later."),
+);
 
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/admin", adminProductRoutes);
 app.use("/api/contact", contactRoutes);
+app.use("/api/admin", catalogAdminRoutes);
+app.use("/api", siteRoutes);
+app.use("/api/admin", siteAdminRoutes);
+app.use("/api/admin", uploadsRoutes);
+app.use("/api/admin", contactAdminRoutes);
 
 app.get("/", (_req, res) => res.send("API is running..."));
 
