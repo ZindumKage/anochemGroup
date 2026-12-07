@@ -14,4 +14,4 @@ COPY . .
 EXPOSE 2000
 
 
-CMD ["npx", "nodemon", "--watch", "src", "--ext", "ts", "--exec", "ts-node", "src/index.ts"]
+CMD ["npx", "nodemon", "--watch", "src", "--ext", "ts", "--exec", "ts-node", "src/server.ts"]

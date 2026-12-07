@@ -5,11 +5,12 @@
   "license": "ISC",
   "author": "",
   "type": "commonjs",
-  "main": "index.js",
+  "main": "server.js",
   "scripts": {
-    "dev": "node init && tsx watch src/index.ts",
-    "build": "node init && tsc",
-    "start": "node init && node dist/index.js"
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/server.js"
   },
   "keywords": [],
   "dependencies": {
@@ -27,7 +28,8 @@
     "multer": "^2.0.2",
     "nodemailer": "^10.6.3",
     "redis": "^5.9.0",
-    "slugify": "^1.6.6"
+    "slugify": "^1.6.6",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
