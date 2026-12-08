@@ -7,10 +7,10 @@
   "type": "commonjs",
   "main": "server.js",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
-    "build": "tsc",
+    "dev": "node init && tsx watch src/server.ts",
+    "build": "node init && tsc",
     "typecheck": "tsc --noEmit",
-    "start": "node dist/server.js"
+    "start": "node init && node dist/server.js"
   },
   "keywords": [],
   "dependencies": {
