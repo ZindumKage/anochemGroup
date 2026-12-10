@@ -11,11 +11,27 @@ const transporter = nodemailer.createTransport({
 
 // Everything a visitor typed goes into HTML, so every value is escaped. Subject names lose their line breaks.
 const esc = (s: unknown) =>
-  String(s || "N/A").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
-const oneLine = (s: unknown) => String(s ?? "").replace(/[\r\n]+/g, " ").slice(0, 80);
+  String(s || "N/A").replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ]!,
+  );
+const oneLine = (s: unknown) =>
+  String(s ?? "")
+    .replace(/[\r\n]+/g, " ")
+    .slice(0, 80);
 
-type Message = { firstName: string; lastName: string; email: string; phoneNumber?: string; productInterest: string; product?: string; message: string };
-
+type Message = {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phoneNumber?: string | null;
+  productInterest: string;
+  product?: string;
+  message: string;
+};
 export async function sendContactNotification(m: Message) {
   const row = (label: string, value: unknown) =>
     `<tr><td style="padding:8px 12px;background:#f0f0f0;font-weight:bold;vertical-align:top">${label}</td>` +
@@ -24,8 +40,12 @@ export async function sendContactNotification(m: Message) {
   const html =
     `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto"><h2>New contact form message</h2>` +
     `<table style="width:100%;border-collapse:collapse">` +
-    row("Name", `${m.firstName} ${m.lastName}`) + row("Email", m.email) + row("Phone", m.phoneNumber) +
-    row("Topic", m.productInterest) + row("Product", m.product) + row("Message", m.message) +
+    row("Name", `${m.firstName} ${m.lastName}`) +
+    row("Email", m.email) +
+    row("Phone", m.phoneNumber) +
+    row("Topic", m.productInterest) +
+    row("Product", m.product) +
+    row("Message", m.message) +
     `</table></div>`;
 
   await transporter.sendMail({

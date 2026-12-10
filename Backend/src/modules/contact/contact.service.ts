@@ -17,15 +17,26 @@ export const contactService = {
       productSlug: data.productSlug || undefined,
       message: data.message,
     });
-    sendContactNotification(doc).catch((err) => console.error("Contact email failed:", err.message));
-    return doc;
+    sendContactNotification({
+      firstName: doc.firstName,
+      lastName: doc.lastName,
+      email: doc.email,
+      phoneNumber: doc.phoneNumber ?? undefined,
+      productInterest: doc.productInterest,
+      product: doc.product,
+      message: doc.message,
+    }).catch((err) => console.error("Contact email failed:", err));
   },
 
   // Admin inbox, newest first. unread=true shows only unread messages.
   async list(q: InboxQuery) {
     const filter = q.unread ? { read: { $ne: true } } : {};
     const [rows, totalItems, unreadCount] = await Promise.all([
-      Contact.find(filter).sort({ createdAt: -1 }).skip((q.page - 1) * q.limit).limit(q.limit).lean(),
+      Contact.find(filter)
+        .sort({ createdAt: -1 })
+        .skip((q.page - 1) * q.limit)
+        .limit(q.limit)
+        .lean(),
       Contact.countDocuments(filter),
       Contact.countDocuments({ read: { $ne: true } }),
     ]);
@@ -39,8 +50,12 @@ export const contactService = {
   },
 
   async setRead(id: string, read: boolean) {
-    const update = read ? { $set: { read: true, readAt: new Date() } } : { $set: { read: false }, $unset: { readAt: "" } };
-    const doc = await Contact.findByIdAndUpdate(id, update, { new: true }).lean();
+    const update = read
+      ? { $set: { read: true, readAt: new Date() } }
+      : { $set: { read: false }, $unset: { readAt: "" } };
+    const doc = await Contact.findByIdAndUpdate(id, update, {
+      new: true,
+    }).lean();
     if (!doc) throw notFound("Message not found");
     return { ...doc, read: Boolean(doc.read) };
   },
