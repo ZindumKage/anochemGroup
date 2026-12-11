@@ -25,13 +25,24 @@ app.set("trust proxy", 1);
 app.use(express.json());
 app.use(cookieParser());
 app.use(helmet());
+const allowedOrigins = [
+  env.CORS_ORIGIN,
+  "http://localhost:3000",
+  "http://localhost:5173",
+].filter(Boolean);
+
 app.use(
   cors({
-    origin: (origin, cb) =>
-      !origin || origin === env.CORS_ORIGIN
-        ? cb(null, true)
-        : cb(new Error("CORS not allowed for this origin")),
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    origin: (origin, cb) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return cb(null, true);
+      }
+
+      console.error("Blocked CORS origin:", origin);
+      return cb(new Error("CORS not allowed for this origin"));
+    },
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
     credentials: true,
   }),
 );
