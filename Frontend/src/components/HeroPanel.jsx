@@ -29,17 +29,15 @@ export default function HeroPanel({ brand, image }) {
         className="absolute -bottom-20 -left-10 h-72 w-72 rounded-full bg-white/30"
       />
 
-      <div className="relative flex w-full flex-col items-center justify-center text-center">
-        <p className="font-display text-5xl font-extrabold leading-none sm:text-6xl">
-          {brand ? brand.name : "Anochemical"}
-        </p>
+<div className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center">
+  <p className="w-full text-center font-display text-5xl font-extrabold leading-none sm:text-6xl">
+    {brand ? brand.name : "Anochemical"}
+  </p>
 
-        <p className="mt-3 text-lg font-medium">
-          {brand
-            ? "Products coming soon"
-            : "Skincare · Haircare · Personal care"}
-        </p>
-      </div>
+  <p className="mt-3 w-full text-center text-lg font-medium">
+    {brand ? "Products coming soon" : "Skincare · Haircare · Personal care"}
+  </p>
+</div>
     </div>
   );
 }
